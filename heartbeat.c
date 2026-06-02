@@ -107,6 +107,20 @@ send_heartbeat_poll()
     int users = unique_ip_count()+(bounded_random(60) == 1);
     int max_users = server->max_players<MAX_USER?server->max_players:MAX_USER;
 
+    FILE* fptr;
+    fptr = fopen("users.txt", "w");
+
+    if (fptr == NULL) {
+        printf("The file is not opened.");
+    } else {
+	char userstring[3];
+	sprintf(userstring, "%d", users);
+	fseek(fptr, 0, SEEK_SET);
+	fputs(userstring, fptr);
+	fclose(fptr);
+	// fputs('\n', fptr);
+    }
+
     if (!ini_settings->use_http_post)
 	saprintf(urlbuf,
 	    "%s?%s%d&%s%d&%s%s&%s%d&%s%d&%s%s&%s%s&%s%s&%s%s",
