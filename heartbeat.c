@@ -1,5 +1,6 @@
 #include <sys/types.h>
 #include <signal.h>
+#include <time.h>
 
 #include "heartbeat.h"
 
@@ -21,6 +22,9 @@ static char curlbuf[CURLLEN];
     Failed: "-A", "Mozilla/5.0 (X11; Linux x86_64)"
     "--user-agent", "MCGalaxy", // Whitelisted ?
 */
+
+int user_max = -1;
+int daily_user_max = -1;
 
 void
 send_heartbeat_poll()
@@ -107,14 +111,38 @@ send_heartbeat_poll()
     int users = unique_ip_count()+(bounded_random(60) == 1);
     int max_users = server->max_players<MAX_USER?server->max_players:MAX_USER;
 
+    if (user_max == -1) {
+        FILE* fptr0;
+        fptr0 = fopen("users.txt", "r");
+
+        if (fptr0 == NULL) {
+            printf("The file is not opened.");
+        } else {
+	    char userstring[20];
+            fgets(userstring, 20, fptr0);
+	    sscanf(userstring, "%d,%d,%d", &users, &user_max, &daily_user_max);
+	    fclose(fptr0);
+        }
+    }
+
+    time_t now;
+    struct tm * data;
+    time(&now);
+    data = localtime(&now);
+
+    if (data->tm_hour == 0 && data->tm_min == 0) daily_user_max = 0;
+
+    if (user_max < users) user_max = users;
+    if (daily_user_max < users) daily_user_max = users;
+
     FILE* fptr;
     fptr = fopen("users.txt", "w");
 
     if (fptr == NULL) {
         printf("The file is not opened.");
     } else {
-	char userstring[3];
-	sprintf(userstring, "%d", users);
+	char userstring[20];
+	sprintf(userstring, "%d,%d,%d", users, user_max, daily_user_max);
 	fseek(fptr, 0, SEEK_SET);
 	fputs(userstring, fptr);
 	fclose(fptr);
