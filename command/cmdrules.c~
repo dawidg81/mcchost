@@ -1,0 +1,16 @@
+
+#include "cmdrules.h"
+
+/*HELP rules
+  /rules
+  Shows rules.
+ */
+
+#if INTERFACE
+#define UCMD_RULES {N"rules", &cmd_roll}
+#endif
+
+void
+cmd_roll(char * UNUSED(cmd), char * arg)
+{
+}
